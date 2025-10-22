@@ -29,7 +29,7 @@ Esta é uma aplicação de chat em tempo real construída com Node.js, Express, 
 1.  Clone o repositório:
 
     ```bash
-    git clone <url-do-repositorio>
+    git clone https://github.com/JfeelS7/socketio.git
     ```
 
 2.  Instale as dependências:

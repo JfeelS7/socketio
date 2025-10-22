@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Chat Test</title>
+</head>
+<body>
+  <h3>Chat Test</h3>
+  <label>Usuário: <input id="username" value="joao"></label><br>
+  <label>Sala: <input id="room" value="general"></label>
+  <button id="join">Entrar</button>
+
+  <div id="chat" style="border:1px solid #ccc; padding:10px; width:400px; height:300px; overflow:auto"></div>
+
+  <input id="message" placeholder="Mensagem..." style="width:300px">
+  <button id="send">Enviar</button>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const socket = io("http://localhost:3000");
+    const chat = document.getElementById("chat");
+    const usernameInput = document.getElementById("username");
+    const roomInput = document.getElementById("room");
+
+    document.getElementById("join").onclick = () => {
+      const username = usernameInput.value.trim();
+      const roomName = roomInput.value.trim();
+      if (!username || !roomName) return alert("username + room required");
+      socket.emit("joinRoom", { roomName, username });
+    };
+
+    socket.on("roomMessages", (messages) => {
+      chat.innerHTML = "";
+      messages.forEach(m => {
+        const p = document.createElement("div");
+        p.textContent = `[${new Date(m.createdAt).toLocaleTimeString()}] ${m.user.username}: ${m.text}`;
+        chat.appendChild(p);
+      });
+    });
+
+    socket.on("newMessage", (m) => {
+      const p = document.createElement("div");
+      p.textContent = `[${new Date(m.createdAt).toLocaleTimeString()}] ${m.user.username}: ${m.text}`;
+      chat.appendChild(p);
+      chat.scrollTop = chat.scrollHeight;
+    });
+
+    document.getElementById("send").onclick = () => {
+      const username = usernameInput.value.trim();
+      const roomName = roomInput.value.trim();
+      const text = document.getElementById("message").value;
+      if (!text) return;
+      socket.emit("sendMessage", { roomName, username, text });
+      document.getElementById("message").value = "";
+    };
+  </script>
+</body>
+</html>
